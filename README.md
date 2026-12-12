@@ -1,0 +1,2 @@
+# Stockfish Analysis Exporter
+Upload index.html and app.js to a public GitHub repository. In Settings > Pages, select Deploy from a branch, main, / (root). Open the published URL. Internet access is required for CDN dependencies. Stockfish is GPL-3.0; see https://github.com/nmrugg/stockfish.js for source and license. Chess.js is BSD-2-Clause. Analysis labels are heuristic, not official Chess.com classifications; mate scores use a proxy for graph and loss calculations. Both colors are analyzed; selected color is coaching metadata. This prototype has not been browser-tested.
