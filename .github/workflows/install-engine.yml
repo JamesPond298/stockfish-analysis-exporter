@@ -1,0 +1,33 @@
+name: Install Stockfish engine
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/install-engine.yml'
+permissions:
+  contents: write
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download pinned engine
+        run: |
+          mkdir -p engine
+          base=https://github.com/nmrugg/stockfish.js/releases/download/v19.0.2
+          curl --fail --location --retry 3 "$base/stockfish-19-lite-single.js" -o engine/stockfish-19-lite-single.js
+          curl --fail --location --retry 3 "$base/stockfish-19-lite-single.wasm" -o engine/stockfish-19-lite-single.wasm
+          cd engine
+          echo '2ecba87750dc4dbd47085c1975610980f0cedba87ebab2e47a91f43ba5c3404c  stockfish-19-lite-single.js' | sha256sum -c -
+          echo 'ee4f115bdb2d32cadf96cada104a05b5ec257d7ad6f57582190b49bc71f096de  stockfish-19-lite-single.wasm' | sha256sum -c -
+      - name: Verify UCI startup
+        run: |
+          printf 'uci\nisready\nquit\n' | timeout 60 node engine/stockfish-19-lite-single.js | tee /tmp/uci.log
+          grep -q uciok /tmp/uci.log
+          grep -q readyok /tmp/uci.log
+      - name: Commit engine assets
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add engine
+          git diff --cached --quiet || (git commit -m 'Install verified Stockfish 19 engine assets' && git push)
